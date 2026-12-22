@@ -1,6 +1,11 @@
 # Apli-tel
 
-Application Android native en Kotlin qui affiche le temps passé sur chaque application pendant les 24 dernières heures.
+Application Android native en Kotlin qui affiche le temps passé sur chaque application pendant les 24 dernières heures ou les 30 derniers jours.
+
+## Version 1.6
+
+- Sélecteur **24 h / 30 j** pour afficher les totaux par application sur la période choisie.
+- Version Android passée en `versionCode 3` et `versionName 1.6`.
 
 ## Version 1.5
 
@@ -10,7 +15,7 @@ Application Android native en Kotlin qui affiche le temps passé sur chaque appl
 
 ## Fonctionnement
 
-- Lecture des événements `UsageStatsManager` sur une fenêtre glissante de 24 heures.
+- Lecture des événements `UsageStatsManager` sur une fenêtre glissante de 24 heures ou 30 jours.
 - Calcul des sessions foreground/background, bornées exactement au début et à la fin de la fenêtre.
 - Affichage du total par application, trié de la plus utilisée à la moins utilisée.
 - Aucune donnée n’est envoyée sur le réseau : l’application ne demande aucune permission Internet.

@@ -17,6 +17,8 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.widget.TextView
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -27,6 +29,9 @@ import java.util.concurrent.TimeUnit
 class MainActivity : Activity() {
     private lateinit var usageRepository: UsageRepository
     private lateinit var usageRange: TextView
+    private lateinit var periodSelector: RadioGroup
+    private lateinit var period24Button: RadioButton
+    private lateinit var period30Button: RadioButton
     private lateinit var permissionCard: LinearLayout
     private lateinit var permissionButton: Button
     private lateinit var progressBar: ProgressBar
@@ -38,6 +43,7 @@ class MainActivity : Activity() {
 
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var selectedPeriod = UsagePeriod.LAST_24_HOURS
     private var loading = false
     private var destroyed = false
 
@@ -47,6 +53,9 @@ class MainActivity : Activity() {
 
         usageRepository = UsageRepository(this)
         usageRange = findViewById(R.id.usageRange)
+        periodSelector = findViewById(R.id.periodSelector)
+        period24Button = findViewById(R.id.period24Button)
+        period30Button = findViewById(R.id.period30Button)
         permissionCard = findViewById(R.id.permissionCard)
         permissionButton = findViewById(R.id.permissionButton)
         progressBar = findViewById(R.id.progressBar)
@@ -55,6 +64,30 @@ class MainActivity : Activity() {
         emptyText = findViewById(R.id.emptyText)
         usageContainer = findViewById(R.id.usageContainer)
         refreshButton = findViewById(R.id.refreshButton)
+
+        selectedPeriod = if (savedInstanceState?.getInt(STATE_PERIOD_DAYS) == UsagePeriod.LAST_30_DAYS.days) {
+            UsagePeriod.LAST_30_DAYS
+        } else {
+            UsagePeriod.LAST_24_HOURS
+        }
+        periodSelector.check(
+            if (selectedPeriod == UsagePeriod.LAST_30_DAYS) {
+                R.id.period30Button
+            } else {
+                R.id.period24Button
+            }
+        )
+        periodSelector.setOnCheckedChangeListener { _, checkedId ->
+            val period = if (checkedId == R.id.period30Button) {
+                UsagePeriod.LAST_30_DAYS
+            } else {
+                UsagePeriod.LAST_24_HOURS
+            }
+            if (period != selectedPeriod) {
+                selectedPeriod = period
+                loadUsage()
+            }
+        }
 
         refreshButton.setOnClickListener { loadUsage() }
         permissionButton.setOnClickListener {
@@ -71,6 +104,11 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(STATE_PERIOD_DAYS, selectedPeriod.days)
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onDestroy() {
         destroyed = true
         executor.shutdownNow()
@@ -85,15 +123,17 @@ class MainActivity : Activity() {
         }
 
         loading = true
+        setPeriodSelectorEnabled(false)
         progressBar.visibility = View.VISIBLE
         errorText.visibility = View.GONE
         emptyText.visibility = View.GONE
         permissionCard.visibility = View.GONE
         refreshButton.isEnabled = false
 
+        val period = selectedPeriod
         val endTime = System.currentTimeMillis()
-        val startTime = endTime - TimeUnit.HOURS.toMillis(24)
-        val historyStart = startTime - TimeUnit.DAYS.toMillis(7)
+        val startTime = period.startTime(endTime)
+        val historyStart = startTime - TimeUnit.DAYS.toMillis(1)
 
         executor.execute {
             try {
@@ -120,6 +160,7 @@ class MainActivity : Activity() {
     private fun showUsage(items: List<AppUsageItem>, startTime: Long, endTime: Long) {
         if (destroyed) return
         loading = false
+        setPeriodSelectorEnabled(true)
         progressBar.visibility = View.GONE
         refreshButton.isEnabled = true
         permissionCard.visibility = View.GONE
@@ -161,12 +202,19 @@ class MainActivity : Activity() {
     private fun showPermissionRequired() {
         if (destroyed) return
         loading = false
+        setPeriodSelectorEnabled(true)
         progressBar.visibility = View.GONE
         refreshButton.isEnabled = true
         permissionCard.visibility = View.VISIBLE
         errorText.visibility = View.GONE
         emptyText.visibility = View.GONE
-        usageRange.setText(R.string.last_24_hours)
+        usageRange.setText(
+            if (selectedPeriod == UsagePeriod.LAST_30_DAYS) {
+                R.string.last_30_days
+            } else {
+                R.string.last_24_hours
+            }
+        )
         totalText.text = ""
         usageContainer.removeAllViews()
     }
@@ -174,12 +222,18 @@ class MainActivity : Activity() {
     private fun showError() {
         if (destroyed) return
         loading = false
+        setPeriodSelectorEnabled(true)
         progressBar.visibility = View.GONE
         refreshButton.isEnabled = true
         errorText.visibility = View.VISIBLE
         emptyText.visibility = View.GONE
         totalText.text = ""
         usageContainer.removeAllViews()
+    }
+
+    private fun setPeriodSelectorEnabled(enabled: Boolean) {
+        period24Button.isEnabled = enabled
+        period30Button.isEnabled = enabled
     }
 
     private fun hasUsagePermission(): Boolean {
@@ -214,5 +268,6 @@ class MainActivity : Activity() {
 
     private companion object {
         const val TAG = "MainActivity"
+        const val STATE_PERIOD_DAYS = "selected_period_days"
     }
 }
