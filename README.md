@@ -2,6 +2,12 @@
 
 Application Android native en Kotlin qui affiche le temps passé sur chaque application pendant les 24 dernières heures.
 
+## Version 1.5
+
+- Icône adaptive et icône legacy pour Apli-tel.
+- Interface modernisée avec dégradés, cartes arrondies et icônes des applications.
+- Version Android passée en `versionCode 2` et `versionName 1.5`.
+
 ## Fonctionnement
 
 - Lecture des événements `UsageStatsManager` sur une fenêtre glissante de 24 heures.
