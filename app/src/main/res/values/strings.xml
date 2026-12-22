@@ -12,4 +12,5 @@
     <string name="loading">Calcul en cours…</string>
     <string name="empty">Aucune utilisation enregistrée sur les 24 dernières heures.</string>
     <string name="error">Impossible de lire l’utilisation. Vérifiez l’accès à l’utilisation puis réessayez.</string>
+    <string name="app_icon_description">Icône de l’application</string>
 </resources>
