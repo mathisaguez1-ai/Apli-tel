@@ -3,6 +3,7 @@ package com.phoneusage.tracker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.TimeUnit
 
 class UsageCalculatorTest {
     @Test
@@ -58,6 +59,21 @@ class UsageCalculatorTest {
         val result = UsageCalculator.calculate(events, windowStart = 0, windowEnd = 10_000)
 
         assertEquals(mapOf("app.a" to 1_000L, "app.b" to 2_000L), result)
+    }
+
+    @Test
+    fun aggregatesAcrossThirtyDays() {
+        val day = TimeUnit.DAYS.toMillis(1)
+        val events = listOf(
+            event(0, "app.a", UsageEventType.FOREGROUND),
+            event(day, "app.a", UsageEventType.BACKGROUND),
+            event(20 * day, "app.b", UsageEventType.FOREGROUND),
+            event(25 * day, "app.b", UsageEventType.BACKGROUND)
+        )
+
+        val result = UsageCalculator.calculate(events, windowStart = 0, windowEnd = 30 * day)
+
+        assertEquals(mapOf("app.a" to day, "app.b" to 5 * day), result)
     }
 
     @Test

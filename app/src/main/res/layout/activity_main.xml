@@ -61,6 +61,34 @@
             android:textColor="@color/on_primary"
             android:textSize="20sp"
             android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/periodSelector"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/period24Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/on_primary"
+                android:checked="true"
+                android:text="@string/period_24h"
+                android:textColor="@color/on_primary"
+                android:textStyle="bold" />
+
+            <RadioButton
+                android:id="@+id/period30Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
+                android:buttonTint="@color/on_primary"
+                android:text="@string/period_30d"
+                android:textColor="@color/on_primary"
+                android:textStyle="bold" />
+        </RadioGroup>
     </LinearLayout>
 
     <ScrollView

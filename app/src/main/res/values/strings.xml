@@ -3,6 +3,9 @@
     <string name="app_name">Apli-tel</string>
     <string name="screen_title">Utilisation du téléphone</string>
     <string name="last_24_hours">24 dernières heures</string>
+    <string name="last_30_days">30 derniers jours</string>
+    <string name="period_24h">24 h</string>
+    <string name="period_30d">30 j</string>
     <string name="usage_range">Du %1$s au %2$s</string>
     <string name="total_usage">Total écran : %1$s</string>
     <string name="refresh">Actualiser</string>
@@ -10,7 +13,7 @@
     <string name="permission_explanation">Apli-tel a besoin de l’accès à l’utilisation pour mesurer le temps passé sur chaque application.</string>
     <string name="grant_permission">Ouvrir les réglages d’accès</string>
     <string name="loading">Calcul en cours…</string>
-    <string name="empty">Aucune utilisation enregistrée sur les 24 dernières heures.</string>
+    <string name="empty">Aucune utilisation enregistrée sur la période sélectionnée.</string>
     <string name="error">Impossible de lire l’utilisation. Vérifiez l’accès à l’utilisation puis réessayez.</string>
     <string name="app_icon_description">Icône de l’application</string>
 </resources>
