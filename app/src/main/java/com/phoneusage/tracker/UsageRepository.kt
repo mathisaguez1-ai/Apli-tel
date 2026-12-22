@@ -4,6 +4,7 @@ import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.os.Build
 
 class UsageRepository(context: Context) {
@@ -30,6 +31,15 @@ class UsageRepository(context: Context) {
             packageManager.getApplicationLabel(applicationInfo).toString()
         } catch (_: PackageManager.NameNotFoundException) {
             packageName
+        }
+    }
+
+    fun getAppIcon(packageName: String): Drawable? {
+        return try {
+            val applicationInfo = packageManager.getApplicationInfo(packageName, 0)
+            applicationInfo.loadIcon(packageManager)
+        } catch (_: PackageManager.NameNotFoundException) {
+            null
         }
     }
 

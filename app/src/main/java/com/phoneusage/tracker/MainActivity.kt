@@ -3,6 +3,7 @@ package com.phoneusage.tracker
 import android.app.Activity
 import android.app.AppOpsManager
 import android.content.Intent
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -13,6 +14,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -25,8 +27,7 @@ import java.util.concurrent.TimeUnit
 class MainActivity : Activity() {
     private lateinit var usageRepository: UsageRepository
     private lateinit var usageRange: TextView
-    private lateinit var permissionTitle: TextView
-    private lateinit var permissionExplanation: TextView
+    private lateinit var permissionCard: LinearLayout
     private lateinit var permissionButton: Button
     private lateinit var progressBar: ProgressBar
     private lateinit var errorText: TextView
@@ -46,8 +47,7 @@ class MainActivity : Activity() {
 
         usageRepository = UsageRepository(this)
         usageRange = findViewById(R.id.usageRange)
-        permissionTitle = findViewById(R.id.permissionTitle)
-        permissionExplanation = findViewById(R.id.permissionExplanation)
+        permissionCard = findViewById(R.id.permissionCard)
         permissionButton = findViewById(R.id.permissionButton)
         progressBar = findViewById(R.id.progressBar)
         errorText = findViewById(R.id.errorText)
@@ -88,9 +88,7 @@ class MainActivity : Activity() {
         progressBar.visibility = View.VISIBLE
         errorText.visibility = View.GONE
         emptyText.visibility = View.GONE
-        permissionTitle.visibility = View.GONE
-        permissionExplanation.visibility = View.GONE
-        permissionButton.visibility = View.GONE
+        permissionCard.visibility = View.GONE
         refreshButton.isEnabled = false
 
         val endTime = System.currentTimeMillis()
@@ -105,7 +103,8 @@ class MainActivity : Activity() {
                     AppUsageItem(
                         label = usageRepository.getAppLabel(packageName),
                         packageName = packageName,
-                        durationMillis = durationMillis
+                        durationMillis = durationMillis,
+                        icon = usageRepository.getAppIcon(packageName)
                     )
                 }.filter { it.durationMillis > 0 }
                     .sortedByDescending { it.durationMillis }
@@ -123,6 +122,7 @@ class MainActivity : Activity() {
         loading = false
         progressBar.visibility = View.GONE
         refreshButton.isEnabled = true
+        permissionCard.visibility = View.GONE
         usageRange.text = getString(
             R.string.usage_range,
             formatDate(startTime),
@@ -140,6 +140,12 @@ class MainActivity : Activity() {
         val inflater = LayoutInflater.from(this)
         items.forEach { item ->
             val row = inflater.inflate(R.layout.item_usage, usageContainer, false)
+            val appIcon = row.findViewById<ImageView>(R.id.appIcon)
+            if (item.icon == null) {
+                appIcon.setImageResource(R.drawable.ic_launcher_legacy)
+            } else {
+                appIcon.setImageDrawable(item.icon)
+            }
             row.findViewById<TextView>(R.id.appLabel).text = item.label
             row.findViewById<TextView>(R.id.packageName).text = item.packageName
             row.findViewById<TextView>(R.id.duration).text =
@@ -157,9 +163,7 @@ class MainActivity : Activity() {
         loading = false
         progressBar.visibility = View.GONE
         refreshButton.isEnabled = true
-        permissionTitle.visibility = View.VISIBLE
-        permissionExplanation.visibility = View.VISIBLE
-        permissionButton.visibility = View.VISIBLE
+        permissionCard.visibility = View.VISIBLE
         errorText.visibility = View.GONE
         emptyText.visibility = View.GONE
         usageRange.setText(R.string.last_24_hours)
@@ -204,7 +208,8 @@ class MainActivity : Activity() {
     private data class AppUsageItem(
         val label: String,
         val packageName: String,
-        val durationMillis: Long
+        val durationMillis: Long,
+        val icon: Drawable?
     )
 
     private companion object {
